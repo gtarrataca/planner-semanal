@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Planner">
 <title>Planner semanal</title>
-<meta name="claude:search" content="Planner semanal para escrever à mão com caneta (Apple Pencil) no iPad. Cada semana tem uma aba com duas páginas: um journal de revisão e planejamento (o que deu certo, errado, o que mudar, 5 prioridades, como estou me sentindo) e um cronograma de segunda a sexta com horários. Parece um caderno de papel branco sobre uma mesa escura, com caneta, marca-texto e borracha.">
+<meta name="claude:search" content="Planner semanal para escrever à mão com caneta (Apple Pencil) no iPad, com uma aba de objetivos do ano (5 objetivos, key results e apuração mensal). Cada semana tem uma aba com duas páginas: um journal de revisão e planejamento (o que deu certo, errado, o que mudar, 5 prioridades, como estou me sentindo) e um cronograma de segunda a sexta com horários. Parece um caderno de papel branco sobre uma mesa escura, com caneta, marca-texto e borracha.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -69,6 +69,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <div class="tabs" id="tabs">
       <button data-t="r">Resumo semanal</button>
       <button data-t="d">Cronograma</button>
+      <button data-t="o">Objetivos</button>
     </div>
     <div class="tools">
       <button class="ib" data-tool="pen" aria-label="Caneta"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
@@ -126,6 +127,15 @@ body.finger .sheet{touch-action:none}
 .tk{height:50px;border-bottom:1px solid var(--rule);display:flex;align-items:center}
 .tk::before{content:"";width:16px;height:16px;border:1.5px solid #a2a6ad;border-radius:50%}
 .nt{margin-top:26px}
+.kr{display:grid;grid-template-columns:52px minmax(0,1fr) 130px;height:64px;border-bottom:1px solid var(--rule)}
+.kr span{font-weight:800;color:#71757c;font-size:14px;align-self:center}
+.kr em{font-style:normal;border-left:1px solid var(--rule);font-size:12px;color:var(--soft);padding:4px 10px}
+.ap{display:grid;grid-template-columns:56px repeat(12,minmax(0,1fr));border:1.5px solid #a2a6ad;border-radius:12px;overflow:hidden}
+.ap b{font-size:12px;color:#71757c;text-align:center;padding:5px 0;background:#f2f1ed;font-weight:800}
+.ap b.cm{background:var(--acc);color:#fff}
+.ap span{height:60px;border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.ap span.h{font-size:13px;font-weight:800;color:#71757c;display:grid;place-items:center;border-left:0}
+.o2{margin-top:26px}
 #modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:9;padding:20px}
 #modal.on{display:grid}
 #modal div{background:#fff;color:#1f2328;border-radius:18px;padding:24px;max-width:380px;width:100%}
@@ -155,9 +165,9 @@ const range=w=>{const f=add(w,4);return w.getMonth()===f.getMonth()?`${w.getDate
 
 const today=new Date(), todayKey=key(today), NOW=8;
 const weeks=[];for(let i=-NOW;i<=44;i++)weeks.push(add(mon(today),i*7));
-let wi=NOW, tab='r', tool='pen', color=COLORS[0], size=SIZES[1], finger=false;
-try{const o=JSON.parse(LS.get('pl1:pref')||'{}');const j=weeks.findIndex(w=>key(w)===o.w);if(j>=0)wi=j;if(o.t==='d')tab='d';if(o.c)color=o.c;if(o.s)size=o.s}catch(e){}
-const pref=()=>LS.set('pl1:pref',JSON.stringify({w:key(weeks[wi]),t:tab,c:color,s:size}));
+let wi=NOW, yr=today.getFullYear(), tab='r', tool='pen', color=COLORS[0], size=SIZES[1], finger=false;
+try{const o=JSON.parse(LS.get('pl1:pref')||'{}');const j=weeks.findIndex(w=>key(w)===o.w);if(j>=0)wi=j;if(o.t==='d'||o.t==='o')tab=o.t;if(o.y)yr=o.y;if(o.c)color=o.c;if(o.s)size=o.s}catch(e){}
+const pref=()=>LS.set('pl1:pref',JSON.stringify({w:key(weeks[wi]),y:yr,t:tab,c:color,s:size}));
 
 /* ---------- pages ---------- */
 const arrow='<svg width="42" height="12" viewBox="0 0 42 12"><path d="M2 6h36M32 1l6 5-6 5" stroke="#2a2d33" stroke-width="1.6" fill="none"/></svg>';
@@ -177,6 +187,16 @@ function dia(d,i){
   return `<div class="dh"><div class="dn">${DIAS[i]}</div><div class="dd">${d.getDate()} de ${MESL[d.getMonth()]}</div>${key(d)===todayKey?'<span class="tag">hoje</span>':''}</div>`
   +`<div class="dg"><div>${HOURS.map(h=>`<div class="hr"><span>${String(h).padStart(2,'0')}h</span><i></i></div>`).join('')}</div>`
   +`<div><div class="sl">Prioridades do dia</div>${five.map(()=>'<div class="tk"></div>').join('')}<div class="sl nt">Notas</div><div class="lines" style="height:430px"></div></div></div>`;
+}
+const KR=[1,2,3,4], MC=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function objetivo(i){
+  const cm=yr===today.getFullYear()?today.getMonth():-1;
+  return `<div class="dh"><div class="dn">Objetivo ${i+1}</div><div class="dd">${yr}</div></div>`
+  +`<div class="lines" style="height:120px"></div>`
+  +`<div class="sl o2">Key results</div>${KR.map(k=>`<div class="kr"><span>KR${k}</span><i></i><em>meta</em></div>`).join('')}`
+  +`<div class="sl o2">Apuração mensal</div><div class="ap"><b></b>${MC.map((m,j)=>`<b${j===cm?' class="cm"':''}>${m}</b>`).join('')}`
+  +['KR1','KR2','KR3','KR4','Status'].map(l=>`<span class="h">${l}</span>`+MC.map(()=>'<span></span>').join('')).join('')+`</div>`
+  +`<div class="sl o2">Aprendizados e ajustes</div><div class="lines" style="height:200px"></div>`;
 }
 const wrap=(id,inner)=>`<div class="wrap" data-id="${id}"><div class="sheet">${inner}<canvas class="m"></canvas><canvas class="l"></canvas></div></div>`;
 
@@ -221,6 +241,7 @@ function status(){
 /* ---------- view ---------- */
 let mounted=[], s=1, dpr=1;
 function renderWeeks(){
+  if(tab==='o'){const Y=today.getFullYear();$('#weeks').innerHTML=[Y-1,Y,Y+1,Y+2].map(y=>`<button class="wk${y===yr?' on':''}${y===Y?' now':''}" data-y="${y}"><span><small>${y===Y?'este ano':'ano'}</small>${y}</span></button>`).join('');return}
   $('#weeks').innerHTML=weeks.map((w,i)=>`<button class="wk${i===wi?' on':''}${i===NOW?' now':''}" data-i="${i}"><span><small>${i===NOW?'esta semana':'S'+isoWeek(w)}</small>${w.getDate()} ${MES[w.getMonth()]}</span></button>`).join('');
   const b=$('#weeks').children[wi], st=$('#weeks');
   st.scrollTo({left:b.offsetLeft-st.clientWidth/2+b.offsetWidth/2});
@@ -228,13 +249,14 @@ function renderWeeks(){
 function renderView(){
   const w=weeks[wi], k=key(w);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-  $('#view').innerHTML=tab==='r'?wrap(k+'-r',resumo(w)):five.map((_,i)=>wrap(k+'-d'+i,dia(add(w,i),i))).join('');
-  const dy=$('#days');dy.hidden=tab!=='d';$('#daysRow').style.display=tab==='d'?'':'none';
-  dy.innerHTML=five.map((_,i)=>{const d=add(w,i);return `<button data-d="${i}" class="${key(d)===todayKey?'today':''}">${DIAS[i].slice(0,3)} ${d.getDate()}</button>`}).join('');
+  $('#view').innerHTML=tab==='o'?five.map((_,i)=>wrap(yr+'-o'+i,objetivo(i))).join(''):tab==='r'?wrap(k+'-r',resumo(w)):five.map((_,i)=>wrap(k+'-d'+i,dia(add(w,i),i))).join('');
+  const dy=$('#days');dy.hidden=tab==='r';$('#daysRow').style.display=tab==='r'?'none':'';
+  dy.innerHTML=tab==='o'?five.map((_,i)=>`<button data-d="${i}">Objetivo ${i+1}</button>`).join(''):five.map((_,i)=>{const d=add(w,i);return `<button data-d="${i}" class="${key(d)===todayKey?'today':''}">${DIAS[i].slice(0,3)} ${d.getDate()}</button>`}).join('');
   mounted=[...document.querySelectorAll('.wrap')].map(el=>{const sh=el.firstElementChild;const o={id:el.dataset.id,el,sh,m:sh.querySelector('.m'),l:sh.querySelector('.l'),H:0};o.mc=o.m.getContext('2d');o.lc=o.l.getContext('2d');bind(o);load(o.id);return o});
   layout();
 }
 function select(i){if(i<0||i>=weeks.length)return;wi=i;pref();renderWeeks();renderView();window.scrollTo(0,0)}
+function selY(y){yr=y;pref();renderWeeks();renderView();window.scrollTo(0,0)}
 function layout(){
   s=Math.min((document.documentElement.clientWidth-16)/W,1.45);dpr=Math.min(window.devicePixelRatio||1,2);
   for(const o of mounted){
@@ -317,9 +339,9 @@ $('#colors').onclick=e=>{const b=e.target.closest('.sw');if(b){color=b.dataset.c
 $('#sizes').onclick=e=>{const b=e.target.closest('.sz');if(b){size=+b.dataset.s;if(tool!=='pen')tool='pen';pref();syncTools()}};
 $('#undo').onclick=undo;$('#redo').onclick=redo;
 $('#finger').onclick=()=>{finger=!finger;syncTools()};
-$('#weeks').onclick=e=>{const b=e.target.closest('.wk');if(b)select(+b.dataset.i)};
-$('#prev').onclick=()=>select(wi-1);$('#next').onclick=()=>select(wi+1);$('#hoje').onclick=()=>select(NOW);
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==tab){tab=b.dataset.t;pref();renderView();window.scrollTo(0,0)}};
+$('#weeks').onclick=e=>{const b=e.target.closest('.wk');if(b)b.dataset.y?selY(+b.dataset.y):select(+b.dataset.i)};
+$('#prev').onclick=()=>tab==='o'?selY(yr-1):select(wi-1);$('#next').onclick=()=>tab==='o'?selY(yr+1):select(wi+1);$('#hoje').onclick=()=>tab==='o'?selY(today.getFullYear()):select(NOW);
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==tab){tab=b.dataset.t;pref();renderWeeks();renderView();window.scrollTo(0,0)}};
 $('#days').onclick=e=>{const b=e.target.closest('button');if(b&&mounted[+b.dataset.d])mounted[+b.dataset.d].el.scrollIntoView({behavior:'smooth',block:'start'})};
 let pending=null;
 $('#clear').onclick=()=>{
@@ -327,7 +349,7 @@ $('#clear').onclick=()=>{
   for(const o of mounted){const r=o.el.getBoundingClientRect();const d=r.top<=mid&&r.bottom>=mid?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid));if(d<bd){bd=d;best=o}}
   if(!best)return;pending=best;
   const i=mounted.indexOf(best);
-  $('#mtext').textContent=tab==='r'?'Apagar tudo o que foi escrito no resumo desta semana?':`Apagar tudo o que foi escrito em ${DIAS[i]}?`;
+  $('#mtext').textContent=tab==='o'?`Apagar tudo o que foi escrito no Objetivo ${i+1}?`:tab==='r'?'Apagar tudo o que foi escrito no resumo desta semana?':`Apagar tudo o que foi escrito em ${DIAS[i]}?`;
   $('#modal').classList.add('on');
 };
 $('#mno').onclick=()=>{$('#modal').classList.remove('on');pending=null};
