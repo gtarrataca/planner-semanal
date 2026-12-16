@@ -28,20 +28,11 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .row{display:flex;align-items:center;gap:8px;padding:8px 12px;max-width:1200px;margin:0 auto}
 .brand{font-weight:800;font-size:19px;letter-spacing:-.01em;flex:none}
 .brand b{color:var(--acc)}
-.weeks{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;scroll-snap-type:x proximity;padding:2px}
-.weeks::-webkit-scrollbar{display:none}
-.wk{flex:none;scroll-snap-align:center;min-width:70px;height:46px;border-radius:12px;background:#ffffff12;display:grid;place-items:center;line-height:1.1;font-weight:700;font-size:15px}
-.wk small{display:block;font-size:11px;color:var(--mut);font-weight:600}
-.wk.now small{color:var(--acc)}
-.wk.on{background:var(--acc);color:#fff}.wk.on small{color:#fff}
 .ib{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#ffffff10}
 .ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ib.on{background:#fff;color:#1d2026}
 .tb{height:44px;padding:0 14px;border-radius:12px;background:#ffffff10;font-weight:700;font-size:15px;flex:none}
-.tabs{display:flex;background:#ffffff10;border-radius:12px;padding:3px;flex:none}
-.tabs button{height:38px;padding:0 14px;border-radius:9px;font-weight:700;font-size:15px;color:var(--mut)}
-.tabs button.on{background:#fff;color:#1d2026}
-.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .sep{width:1px;height:28px;background:#ffffff22;margin:0 2px}
 .sw{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
 .sw i{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #ffffff30}
@@ -55,43 +46,74 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #days[hidden]{display:none}
 #days button{flex:none;height:38px;padding:0 14px;border-radius:19px;background:#ffffff10;font-weight:700;font-size:14px}
 #days button.today{box-shadow:inset 0 0 0 2px var(--acc)}
-@media(max-width:700px){.brand{display:none}.tools{margin-left:0}}
+.ctx{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.2;min-height:44px;padding:4px 14px;border-radius:12px;text-align:left;background:var(--acc);color:#fff}
+.ctx b{font-size:17px}.ctx small{font-size:13px;color:#ffffffde;font-weight:700}
+#scrim{position:fixed;inset:0;background:#0009;opacity:0;pointer-events:none;transition:opacity .2s;z-index:7}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(320px,86vw);background:var(--bar);z-index:8;transform:translateX(-104%);transition:transform .25s ease;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);box-shadow:4px 0 24px #0006}
+#drawer.on{transform:none}
+.dh0{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px 18px}
+.dsec{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px;font-size:13px;font-weight:800;color:var(--mut)}
+.dlist{display:grid;gap:4px;padding:0 10px}
+.dlist button{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;font-weight:700;text-align:left}
+.dlist svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dlist button.on{background:#fff;color:#1d2026}
+.wl{flex:1;overflow-y:auto;padding:0 10px 24px;display:grid;gap:4px;align-content:start}
+.wk{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:56px;padding:6px 14px;border-radius:12px;text-align:left}
+.wk b{font-size:15px}.wk small{font-size:12px;color:var(--mut);font-weight:600}
+.wk.now small{color:var(--acc)}.wk.on{background:var(--acc);color:#fff}.wk.on small{color:#fff}
+.tb.sm{height:34px;padding:0 12px;font-size:13px}
+.bar{flex-wrap:wrap;row-gap:6px}.sp{flex:1}
+.tools{gap:4px}
+.tb.on{background:#fff;color:#1d2026}
+#panel{position:absolute;right:12px;top:62px;width:min(330px,calc(100vw - 24px));background:var(--bar);border:1px solid #ffffff1a;border-radius:18px;padding:8px 14px 14px;box-shadow:0 14px 34px #0008;display:none;z-index:6}
+#panel.on{display:block}
+.kl{font-size:13px;font-weight:800;color:var(--mut);margin:12px 0 2px}
+.kr2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#panel #status{margin-top:12px}
+.ib.alert{box-shadow:inset 0 0 0 2px #ff9a85}
+#cur i{background:var(--c,#1f2328)}
+@media(max-width:600px){.ctx small{display:none}}
 </style>
 <header id="top">
-  <div class="row">
-    <div class="brand">Planner<b>.</b></div>
+  <div class="row bar">
+    <button class="ib" id="menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="ib" id="prev" aria-label="Semana anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="weeks" id="weeks"></div>
+    <button class="ctx" id="ctx"><b id="ctxT"></b><small id="ctxS"></small></button>
     <button class="ib" id="next" aria-label="Próxima semana"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="tb" id="hoje">Hoje</button>
-  </div>
-  <div class="row" style="flex-wrap:wrap;padding-top:0">
-    <div class="tabs" id="tabs">
-      <button data-t="r">Resumo semanal</button>
-      <button data-t="d">Cronograma</button>
-      <button data-t="o">Objetivos</button>
-    </div>
+    <span class="sp"></span>
     <div class="tools">
       <button class="ib" data-tool="pen" aria-label="Caneta"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
       <button class="ib" data-tool="hl" aria-label="Marca-texto"><svg viewBox="0 0 24 24"><path d="M9 15l-3 5h6l1-2"/><path d="M9 15l8-11 4 3-8 11z"/></svg></button>
       <button class="ib" data-tool="eraser" aria-label="Borracha"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15l9-10 7 7-8 8H9z"/></svg></button>
-      <span class="sep"></span>
-      <span id="colors" style="display:flex"></span>
-      <span class="sep"></span>
-      <span id="sizes" style="display:flex"></span>
-      <span class="sep"></span>
+      <button class="sw" id="cur" aria-label="Cor e espessura"><i></i></button>
       <button class="ib" id="undo" aria-label="Desfazer"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
       <button class="ib" id="redo" aria-label="Refazer"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
-      <button class="ib" id="finger" aria-label="Desenhar com o dedo" title="Desenhar com o dedo"><svg viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 014 0v6"/><path d="M13 10a2 2 0 014 0v2a2 2 0 014 0v3a7 7 0 01-7 7h-1a7 7 0 01-6-3l-3-5a2 2 0 013-2l2 2"/></svg></button>
-      <button class="ib" id="clear" aria-label="Limpar página"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
-      <button class="tb" id="exp">Backup</button>
-      <button class="tb" id="imp">Restaurar</button>
-      <input type="file" id="impf" accept=".json,application/json" hidden>
-      <span id="status">Salvo neste aparelho</span>
+      <button class="ib" id="more" aria-label="Mais ferramentas"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
     </div>
+  </div>
+  <div id="panel">
+    <div class="kl">Cor</div><div id="colors" class="kr2"></div>
+    <div class="kl">Espessura</div><div id="sizes" class="kr2"></div>
+    <div class="kr2"><button class="tb" id="finger">Escrever com o dedo</button><button class="tb" id="clear">Limpar página</button></div>
+    <div class="kl">Seus dados</div>
+    <div class="kr2"><button class="tb" id="exp">Backup</button><button class="tb" id="imp">Restaurar</button><input type="file" id="impf" accept=".json,application/json" hidden></div>
+    <div id="status">Salvo neste aparelho</div>
   </div>
   <div class="row" style="padding-top:0" id="daysRow"><div id="days" hidden></div></div>
 </header>
+<div id="scrim"></div>
+<nav id="drawer" aria-label="Menu">
+  <div class="dh0"><span class="brand">Planner<b>.</b></span><button class="ib" id="close" aria-label="Fechar menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dsec">Páginas</div>
+  <div id="tabs" class="dlist">
+    <button data-t="r"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Resumo semanal</button>
+    <button data-t="d"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Cronograma</button>
+    <button data-t="o"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Objetivos</button>
+  </div>
+  <div class="dsec"><span id="perL">Semanas</span><button class="tb sm" id="hoje">Hoje</button></div>
+  <div id="weeks" class="wl"></div>
+</nav>
 
 <style>
 main{padding:18px 8px 80px}
@@ -234,20 +256,23 @@ function flush(){
 setInterval(()=>{if(dirty.size&&!saving)flush()},15000);
 function status(){
   const el=$('#status');
-  el.className=err?'err':'';
+  el.className=err?'err':'';$('#more').classList.toggle('alert',err);
   el.textContent=dbs==='none'?(err?'Sem espaço: faça um Backup':'Salvo neste aparelho'):dbs==='pending'?'Conectando…':err?'Erro ao sincronizar, tentando de novo':(dirty.size||saving)?'Salvando…':'Salvo';
 }
 
 /* ---------- view ---------- */
 let mounted=[], s=1, dpr=1;
 function renderWeeks(){
-  if(tab==='o'){const Y=today.getFullYear();$('#weeks').innerHTML=[Y-1,Y,Y+1,Y+2].map(y=>`<button class="wk${y===yr?' on':''}${y===Y?' now':''}" data-y="${y}"><span><small>${y===Y?'este ano':'ano'}</small>${y}</span></button>`).join('');return}
-  $('#weeks').innerHTML=weeks.map((w,i)=>`<button class="wk${i===wi?' on':''}${i===NOW?' now':''}" data-i="${i}"><span><small>${i===NOW?'esta semana':'S'+isoWeek(w)}</small>${w.getDate()} ${MES[w.getMonth()]}</span></button>`).join('');
-  const b=$('#weeks').children[wi], st=$('#weeks');
-  st.scrollTo({left:b.offsetLeft-st.clientWidth/2+b.offsetWidth/2});
+  if(tab==='o'){const Y=today.getFullYear();$('#weeks').innerHTML=[Y-1,Y,Y+1,Y+2].map(y=>`<button class="wk${y===yr?' on':''}${y===Y?' now':''}" data-y="${y}"><b>${y}</b><small>${y===Y?'este ano':'ano'}</small></button>`).join('');return}
+  $('#weeks').innerHTML=weeks.map((w,i)=>`<button class="wk${i===wi?' on':''}${i===NOW?' now':''}" data-i="${i}"><b>${range(w)}</b><small>${i===NOW?'esta semana · ':''}Semana ${isoWeek(w)}</small></button>`).join('');
+
 }
 function renderView(){
   const w=weeks[wi], k=key(w);
+  $('#ctxT').textContent={r:'Resumo semanal',d:'Cronograma',o:'Objetivos'}[tab];
+  $('#ctxS').textContent=tab==='o'?'Ano '+yr:`Semana ${isoWeek(w)} · ${range(w)}`;
+  $('#perL').textContent=tab==='o'?'Anos':'Semanas';
+  $('#prev').ariaLabel=tab==='o'?'Ano anterior':'Semana anterior';$('#next').ariaLabel=tab==='o'?'Próximo ano':'Próxima semana';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   $('#view').innerHTML=tab==='o'?five.map((_,i)=>wrap(yr+'-o'+i,objetivo(i))).join(''):tab==='r'?wrap(k+'-r',resumo(w)):five.map((_,i)=>wrap(k+'-d'+i,dia(add(w,i),i))).join('');
   const dy=$('#days');dy.hidden=tab==='r';$('#daysRow').style.display=tab==='r'?'none':'';
@@ -332,16 +357,23 @@ function syncTools(){
   document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tool));
   document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',tool==='pen'&&b.dataset.c===color));
   document.querySelectorAll('.sz').forEach(b=>b.classList.toggle('on',+b.dataset.s===size));
-  $('#finger').classList.toggle('on',finger);document.body.classList.toggle('finger',finger);
+  $('#finger').classList.toggle('on',finger);$('#cur').style.setProperty('--c',tool==='hl'?HL:color);document.body.classList.toggle('finger',finger);
 }
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;syncTools()});
 $('#colors').onclick=e=>{const b=e.target.closest('.sw');if(b){color=b.dataset.c;tool='pen';pref();syncTools()}};
 $('#sizes').onclick=e=>{const b=e.target.closest('.sz');if(b){size=+b.dataset.s;if(tool!=='pen')tool='pen';pref();syncTools()}};
 $('#undo').onclick=undo;$('#redo').onclick=redo;
 $('#finger').onclick=()=>{finger=!finger;syncTools()};
-$('#weeks').onclick=e=>{const b=e.target.closest('.wk');if(b)b.dataset.y?selY(+b.dataset.y):select(+b.dataset.i)};
-$('#prev').onclick=()=>tab==='o'?selY(yr-1):select(wi-1);$('#next').onclick=()=>tab==='o'?selY(yr+1):select(wi+1);$('#hoje').onclick=()=>tab==='o'?selY(today.getFullYear()):select(NOW);
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==tab){tab=b.dataset.t;pref();renderWeeks();renderView();window.scrollTo(0,0)}};
+function openM(){$('#drawer').classList.add('on');$('#scrim').classList.add('on');const st=$('#weeks'),b=st.querySelector('.on');if(b)st.scrollTop=b.offsetTop-st.offsetTop-st.clientHeight/2+b.offsetHeight/2}
+function closeM(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#menu').onclick=openM;$('#ctx').onclick=openM;$('#close').onclick=closeM;$('#scrim').onclick=closeM;
+$('#weeks').onclick=e=>{const b=e.target.closest('.wk');if(b){b.dataset.y?selY(+b.dataset.y):select(+b.dataset.i);closeM()}};
+$('#prev').onclick=()=>tab==='o'?selY(yr-1):select(wi-1);$('#next').onclick=()=>tab==='o'?selY(yr+1):select(wi+1);
+function tP(){$('#panel').classList.toggle('on')}
+$('#more').onclick=tP;$('#cur').onclick=tP;
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#panel,#more,#cur'))$('#panel').classList.remove('on')});
+$('#hoje').onclick=()=>{tab==='o'?selY(today.getFullYear()):select(NOW);closeM()};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==tab){tab=b.dataset.t;pref();renderWeeks();renderView();window.scrollTo(0,0)}if(b)closeM()};
 $('#days').onclick=e=>{const b=e.target.closest('button');if(b&&mounted[+b.dataset.d])mounted[+b.dataset.d].el.scrollIntoView({behavior:'smooth',block:'start'})};
 let pending=null;
 $('#clear').onclick=()=>{
